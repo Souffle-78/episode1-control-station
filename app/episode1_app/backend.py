@@ -34,7 +34,7 @@ from .models import (
 
 DEFAULT_JOINTS = [
     # index, name, can_id, min, max, gear
-    (1, "Base", 1, -160.0, 160.0, 25.0),
+    (1, "Base", 1, -180.0, 160.0, 25.0),
     (2, "Shoulder", 2, -30.0, 45.0, 20.0),
     (3, "Elbow", 3, -86.5, 85.9, 25.0),
     (4, "Wrist pitch", 4, -134.5, 179.7, 10.0),

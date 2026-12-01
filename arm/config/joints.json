@@ -1,5 +1,5 @@
 {
-  "_comment": "Episode 1 六轴机械臂。min_deg/max_deg 未标定前保持 null，move 会拒绝。zero 把当前姿态定义为 0°。J2 零点在负限位上方约 50°，限位 -30..45。",
+  "_comment": "Episode 1 六轴机械臂。min_deg/max_deg 是软件安全限位；J1 实测机械范围约 -180..+160°，但正方向 +30° 附近存在动力不足/卡阻，软件暂锁 +25°，修复前不要放开。J2 零点在负限位上方约 50°，限位 -30..45。",
   "arm": {
     "gear_ratio": 25.0,
     "microstep": null,
@@ -14,7 +14,7 @@
       "id": 1,
       "name": "J1_base_yaw",
       "invert": false,
-      "min_deg": -160.0,
+      "min_deg": -180.0,
       "max_deg": 160.0,
       "max_output_rpm": 1.0,
       "gear_ratio": 25.0

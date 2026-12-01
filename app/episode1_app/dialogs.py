@@ -521,9 +521,10 @@ class ConfigDialog(QDialog):
     def __init__(self, backend, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
         self.backend = backend
+        self._snap: Optional[Snapshot] = None
         _style(self)
         self.setWindowTitle(tr("nav.config"))
-        self.resize(860, 430)
+        self.resize(920, 560)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(18, 16, 18, 16)
         lay.setSpacing(10)
@@ -540,8 +541,42 @@ class ConfigDialog(QDialog):
         ])
         self.table.verticalHeader().setVisible(False)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        self.table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.table.cellClicked.connect(self._row_selected)
         lay.addWidget(self.table, 1)
+
+        edit = QHBoxLayout()
+        edit.setSpacing(8)
+        edit.addWidget(QLabel(tr("config.edit")))
+        self.edit_joint = QComboBox()
+        for i in range(1, 7):
+            self.edit_joint.addItem(f"J{i}", i)
+        self.edit_joint.currentIndexChanged.connect(self._joint_selected)
+        edit.addWidget(self.edit_joint)
+        self.edit_min = QDoubleSpinBox()
+        self.edit_max = QDoubleSpinBox()
+        for w in (self.edit_min, self.edit_max):
+            w.setRange(-10000.0, 10000.0)
+            w.setDecimals(2)
+            w.setSuffix(" °")
+            w.setMinimumWidth(120)
+            w.setMinimumHeight(32)
+            w.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
+        edit.addWidget(QLabel(tr("minimum")))
+        edit.addWidget(self.edit_min)
+        edit.addWidget(QLabel(tr("maximum")))
+        edit.addWidget(self.edit_max)
+        self.save_btn = QPushButton(tr("config.save"))
+        self.save_btn.setObjectName("Primary")
+        self.save_btn.clicked.connect(self._save_limits)
+        edit.addWidget(self.save_btn)
+        self.edit_status = QLabel("")
+        self.edit_status.setObjectName("Dim")
+        edit.addWidget(self.edit_status, 1)
+        lay.addLayout(edit)
+
         note = QLabel(tr("config.note"))
         note.setObjectName("Dim")
         note.setWordWrap(True)
@@ -553,6 +588,7 @@ class ConfigDialog(QDialog):
         self._refresh(self.backend.snapshot())
 
     def _refresh(self, snap: Snapshot) -> None:
+        self._snap = snap
         self.info.setText(
             f"{tr('port')}: {snap.port}    {snap.voltage:.2f} V    "
             f"{snap.current_a:.2f} A    {snap.temp_c:.1f} °C"
@@ -565,6 +601,51 @@ class ConfigDialog(QDialog):
             ]
             for col, value in enumerate(values):
                 self.table.setItem(row, col, QTableWidgetItem(value))
+        connected = bool(snap.joints)
+        self.edit_joint.setEnabled(connected)
+        self.edit_min.setEnabled(connected)
+        self.edit_max.setEnabled(connected)
+        self.save_btn.setEnabled(connected)
+        if connected:
+            self._load_limits(int(self.edit_joint.currentData()))
+
+    def _joint_state(self, index: int):
+        if not self._snap:
+            return None
+        return next((j for j in self._snap.joints if j.index == index), None)
+
+    def _load_limits(self, index: int) -> None:
+        st = self._joint_state(index)
+        if st:
+            self.edit_min.setValue(st.min_deg)
+            self.edit_max.setValue(st.max_deg)
+            self.edit_status.setText("")
+
+    def _joint_selected(self, *_args) -> None:
+        self._load_limits(int(self.edit_joint.currentData()))
+
+    def _row_selected(self, row: int, _col: int) -> None:
+        if 0 <= row < self.edit_joint.count():
+            self.edit_joint.setCurrentIndex(row)
+            self._load_limits(row + 1)
+
+    def _save_limits(self) -> None:
+        index = int(self.edit_joint.currentData())
+        lo = float(self.edit_min.value())
+        hi = float(self.edit_max.value())
+        if lo >= hi:
+            QMessageBox.warning(self, tr("config.edit"), tr("config.err_order"))
+            return
+        if QMessageBox.question(
+            self, tr("config.edit"), tr("config.ask", index=index, lo=lo, hi=hi)
+        ) != QMessageBox.StandardButton.Yes:
+            return
+        try:
+            self.backend.set_limits(index, lo, hi)
+        except Exception as exc:
+            QMessageBox.warning(self, tr("config.edit"), str(exc))
+            return
+        self.edit_status.setText(tr("config.saved", index=index, lo=lo, hi=hi))
 
 
 class LogDialog(QDialog):
