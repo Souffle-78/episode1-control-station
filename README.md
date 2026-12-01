@@ -1,10 +1,13 @@
 # Robot 2026 — Episode 1 六轴机械臂
 
+> [Русская версия](README_RU.md)
+
 本目录只包含六轴机械臂：ZDT X42S_V1.0 + 17HS3401S-HG25 + UTC-T01 SLCAN，
 树莓派/笔记本通过 USB-CAN 控制。
 
 ```text
 robot-2026/
+├── README_RU.md            # русская версия
 ├── arm/                     # 本机在用的控制程序与配置
 │   ├── armctl.py            # scan/info/zero/jog/move/move-all/stop/set-id
 │   ├── track_angle.py       # 失能后手搬，实时显示输出轴角度
@@ -29,7 +32,7 @@ robot-2026/
 
 | 关节 | 减速比 | 软限位 / ° | 零点 |
 |---|---:|---|---|
-| J1 | 25 | −160…+160 | 中位 |
+| J1 | 25 | −180…+160 | CAD home / 软件零点 |
 | J2 | 20 | −30…+45 | 负限位上方约 +50° |
 | J3 | 25 | −86.5…+85.9 | 中位 |
 | J4 | 10 | −134.5…+179.7 | 中位 |
@@ -79,8 +82,8 @@ python armctl.py move-all --iface slcan --channel /dev/cu.usbmodem1101 \
 - 浅色 / 深色双主题：顶部“夜间 / 日间”一键切换，记住上次选择；默认浅色
 - 实时姿态图：零位与 CAD 一致，随 J1–J6 软件角度和 Move/Jog 指令变化
 - 侧边栏：关节控制（六轴大面板）、正逆运动学、配置（只读限位/减速比表）、事件日志（复制/导出）
-- macOS 应用：[Episode1-macOS-arm64.zip](app/dist/Episode1-macOS-arm64.zip)（Apple Silicon，已本机截图验证）
-- Windows 应用：[Episode1-Windows-x64.zip](app/dist/Episode1-Windows-x64.zip)（x64，GitHub Actions 构建，并已通过 Windows CI 启动/截图 smoke test；未接真实 CAN 硬件）
+- macOS 应用：[Episode1-macOS-arm64.zip](https://github.com/Souffle-78/episode1-control-station/releases/latest)（Apple Silicon，已本机截图验证）
+- Windows 应用：[Episode1-Windows-x64.zip](https://github.com/Souffle-78/episode1-control-station/releases/latest)（x64，GitHub Actions 构建，并已通过 Windows CI 启动/截图 smoke test；未接真实 CAN 硬件）
 - 三语截图：[中文](app/docs/ui_preview_zh.png)、[English](app/docs/ui_preview_en.png)、[Русский](app/docs/ui_preview_ru.png)
 - 深色主题：[截图](app/docs/ui_preview_dark.png)
 - FK/IK 工作台：[截图](app/docs/kinematics_preview_zh.png)
